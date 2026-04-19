@@ -1,5 +1,5 @@
 # Use NVIDIA PyTorch base image with CUDA support
-FROM nvidia/cuda:12.4.1-cudnn-devel-ubuntu22.04
+FROM nvidia/cuda:12.6.3-cudnn-devel-ubuntu24.04
 
 WORKDIR /app
 
@@ -29,9 +29,9 @@ RUN apt-get update && apt-get install -y \
     software-properties-common \
     gnupg2 \
     lsb-release \
-    python3.10 \
-    python3.10-venv \
-    python3.10-dev \
+    python3.12 \
+    python3.12-venv \
+    python3.12-dev \
     ninja-build \
     && rm -rf /var/lib/apt/lists/*
 
@@ -42,10 +42,10 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 COPY pyproject.toml uv.lock ./
 
 # Bootstrap venv and install deps (same logic as install.sh; no uv lock in image)
-RUN uv venv \
+RUN uv venv --python 3.12 \
     && uv pip install setuptools wheel hatchling psutil numpy \
-    && uv pip install --index-url https://download.pytorch.org/whl/cu124 \
-        'torch==2.6.0+cu124' 'torchaudio==2.6.0+cu124' \
+    && uv pip install --index-url https://download.pytorch.org/whl/cu126 \
+        torch torchaudio \
     && uv sync
 
 # Optional: DiffMamba backend (clone into project or mount)
